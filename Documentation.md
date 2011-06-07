@@ -1,6 +1,6 @@
 ###Installation ===
 
-    [[pymeginstall:PyMEG Installation]] :
+    [pymeginstall:PyMEG Installation] :
 
 ###GUI interaction ===
 

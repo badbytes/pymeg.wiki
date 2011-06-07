@@ -1,18 +1,10 @@
-###Installation ===
-
-[[PyMEG Installation]]
-
-###GUI interaction ===
-
-    [[pymeg-gui:PyMEG GUI]] 
-
-
-
-###Reading/importing 4D data ===
-
-    [[pymeg-import:Read 4D MEG auxiliary data] : Read Header, config, and headshape files
-    [[pymeg-data-import:Read 4D MEG data] : Read data file
-    [[pymeg-data-write:Write 4D MEG data] : Write data file as 4D format. 
+[[Installation]]
+[[GUI]] 
+[[Read 4D MEG auxiliary data]]
+[[Read 4D MEG data]]
+[[Write 4D MEG data]]
+[[Plot 4D data]]
+[[Write 4D MEG data]]
 
 Functions
 

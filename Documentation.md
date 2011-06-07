@@ -1,10 +1,10 @@
-[[Installation]]
-[[GUI]] 
-[[Read 4D MEG auxiliary data]]
-[[Read 4D MEG data]]
-[[Write 4D MEG data]]
-[[Plot 4D data]]
-[[Write 4D MEG data]]
+* [[Installation]]
+* [[GUI]] 
+* [[Read 4D MEG auxiliary data]]
+* [[Read 4D MEG data]]
+* [[Write 4D MEG data]]
+* [[Plot 4D data]]
+* [[Write 4D MEG data]]
 
 Functions
 

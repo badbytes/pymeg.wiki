@@ -1,4 +1,5 @@
 ![My Unicorn](http://140.226.147.13/wiki/megwiki/pymeg-triggerdet?action=AttachFile&do=get&target=trigdetpng.png)
+    
     #!python
     fid = mat['MNI_fids'].T
 

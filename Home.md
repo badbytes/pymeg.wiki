@@ -7,6 +7,8 @@ The pymeg software is released as open source under the GNU general public licen
 ***
 * [[Documentation]]
 * [http://140.226.147.13/drupal/?q=node/30](Videos)
-* [http://140.226.147.13/drupal/?q=node/32](ScreenShots)
+
+[http://140.226.147.13/drupal/?q=node/32](ScreenShots)
+
 
 ![ScreenShot](http://140.226.147.13/wiki/megwiki/PyMEG?action=AttachFile&do=get&target=image.png)

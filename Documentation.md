@@ -10,7 +10,7 @@
 * [[MEG sourcespace projection]]: Use the leadfields to create a source space filter for projecting raw MEG data to a virtual electrode location.
 * [[Time Frequency Transform]]: Calculate power spectrum and phase locking using morlet wavelets.
 * [[Tap the incomming data from the MAS]] : Read the incoming data from the MAS.
-* [[Localize MEG data using a channel weight matrix] : Weight matrix projection to source spaces.
+* [[Localize MEG data using a channel weight matrix]] : Weight matrix projection to source spaces.
 * [[Source Simulation]]: create a simulated source
 * [[Independant Component Analysis (ICA)]]: Using R FastICA toolkit OR MDP
 * [[Fast Fourier transform of MEG]]: fft of data

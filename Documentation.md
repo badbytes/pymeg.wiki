@@ -7,7 +7,7 @@
 * [[Write 4D MEG data]]
 * [[Plot 4D data]] : Plot MEG data file in butterfly or contour plot. Plot sensors, headshape and index points is 3D.
 * [[Compute leadfield]]: Calculate the leadfield for a given source space location.
-* [[MEG sourcespace projection]: Use the leadfields to create a source space filter for projecting raw MEG data to a virtual electrode location.
+* [[MEG sourcespace projection]]: Use the leadfields to create a source space filter for projecting raw MEG data to a virtual electrode location.
 * [[Time Frequency Transform]]: Calculate power spectrum and phase locking using morlet wavelets.
 * [[Tap the incomming data from the MAS]] : Read the incoming data from the MAS.
 * [[Localize MEG data using a channel weight matrix] : Weight matrix projection to source spaces.

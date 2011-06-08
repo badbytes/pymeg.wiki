@@ -5,8 +5,6 @@
 * [[Write 4D MEG data]]
 * [[Plot 4D data]]
 * [[Write 4D MEG data]]
-
-
 * [[Plot 4D data]] : Plot MEG data file in butterfly or contour plot. Plot sensors, headshape and index points is 3D.
 * [[Compute leadfield]]: Calculate the leadfield for a given source space location.
 * [[MEG sourcespace projection]: Use the leadfields to create a source space filter for projecting raw MEG data to a virtual electrode location.

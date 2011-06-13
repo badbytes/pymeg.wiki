@@ -15,4 +15,3 @@ Dependencies include,
      wxpython
      matplotlib
      vtk
-    * vtk

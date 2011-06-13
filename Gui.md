@@ -5,12 +5,12 @@ Ex. /home/user/pymeg/gui/gtk/pymeg.py
 
 
 Dependencies include, 
-pygtk version 2.0+
-gtk
-matplotlib
-numpy
-nibabel (for mri importing)
-scipy
-wxpython
-matplotlib
-vtk
+* pygtk version 2.0+
+* gtk
+* matplotlib
+* numpy
+* nibabel (for mri importing)
+* scipy
+* wxpython
+* matplotlib
+* vtk

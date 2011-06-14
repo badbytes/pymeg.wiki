@@ -1,0 +1,174 @@
+lst = []
+search4 = 'sf_tft'
+search4 = 'results'
+search4 = 'ssp_tft'
+
+for i in os.listdir('.'):
+    if i.rfind(search4) != -1:
+        lst.append(i)
+
+#get diagnosis dict
+f = open('../SAD_diag.txt')
+diag = {}
+for j in f.readlines():
+    diag[j.split()[1]] = j.split()[0]
+
+c = 1
+data = {}
+for i in lst:
+    tmp = []
+    d = readwrite.readdata(i)
+    try:
+        i.index('LA')
+        S = 'L'
+    except:
+        S = 'R'
+    try:
+        #f = nearest.nearest(d.freqs,40)
+        #tim = d.timevals - 300
+        #ts = nearest.nearest(tim,0)
+        #te = nearest.nearest(tim,150)
+        #ss = nearest.nearest(tim,200)
+        #se = nearest.nearest(tim,500)
+        #t40 = mean(abs(d.itcvals[f[0],ts[0]:te[0]]))
+        #s40 = mean(abs(d.itcvals[f[0],ss[0]:se[0]]))
+        tmp.append(diag[i.split('e,')[0]])
+        tmp.append(S)
+        #tmp.append(t40)
+        #tmp.append(s40)
+        tmp.append(abs(d.itcvals))
+        data[i] = tmp
+    except AttributeError:
+        tmp.append(diag[i.split('e,')[0]])
+        tmp.append(S)
+        tmp.append('na')
+        tmp.append('na')
+        data[i] = tmp
+    c = c+1
+
+    if c == 5:
+        break
+
+#STATS
+S = []
+for jj in data.keys():
+    if data[jj][0] == 'S':
+        S.append(data[jj][2])
+sh = S[0].shape
+Ss = zeros((len(S),sh[0],sh[1]))
+for jj in range(0, len(S)):
+    Ss[jj] = S[jj]
+
+
+x = []
+results = {}
+diagkey = ['C','S','A']
+for k in diagkey:
+    x = []
+    for m in data.keys():
+        if data[m][0] == k:
+            x.append(data[m][2])
+    sh = x[0].shape
+    ss = zeros((len(x),sh[0],sh[1]))
+    for n in range(0, len(x)):
+        ss[n] = x[n]
+    results[k] = ss
+
+#STATS
+sts = stats.ttest_ind(results['A'],results['C'], axis=0)
+extent=int(t.timevals[0]), int(t.timevals[-1]),int(t.freqrange[1]),int(t.freqrange[0])
+imshow(sts[1],extent=extent,aspect='auto')
+
+
+
+
+#TESTING of projections
+from
+fn = '/opt/msw_danc/data/spartan_data0/SAD-1132/SAD-AUDSEF/07%27%10@10:27/2/e,rfDC,bahe001-1PP,f.1hp,o,x,bahe003-1RA40'
+grid=array([-7.38,29.66,51.59]), centerofsphere=[0.9,-32.27,32.5])
+grid=array([-7.5,36.2,46.3]), centerofsphere=[3.2,-10,29.9])
+
+fn = '/opt/msw_danc/data/spartan_data0/SAD-1126/SAD-AUDSEF/07%27%10@10:27/2/e,rfDC,bahe001-1PP,f.1hp,o,x,bahe003-1RA40'
+rn = 'SAD-1126e,rfDC,bahe001-1PP,f.1hp,o,x,bahe003-1RA40results.pym'
+#DFA params
+grid=array([-0.2772173913,5.2767826087,5.0132173913])*10
+centerofsphere=array([0.003549, -0.033425, 0.028095])*1000
+qn = [0.6037826087,-0.6046956522,2.5542608696]
+
+
+
+p = pdf.read(fn)
+p.data.setchannels('meg')
+p.data.getdata(0, p.data.pnts_in_file)
+t = timef.initialize()
+trials = p.data.numofepochs
+frames = p.data.data_block.shape[0]/p.data.numofepochs
+srate = 1/p.hdr.header_data.sample_period
+ion()
+figure()
+ti = []
+ti.append('original ssp')
+lf = leadfield.calc(p,p.data.channels, grid=grid, centerofsphere=centerofsphere)
+ssp = sourcespaceprojection.calc(p.data.data_block, L=lf.leadfield, qn=qn)
+t.calc(ssp, frames=frames, trials=trials, srate=srate,freqrange=[20.0, 90],cycles=[7,.5],timesout=100)
+subplot(3,3,1); t.tftplot(type='itc',vmin=0,vmax=1);title(ti)
+readwrite.writedata(t, ti[-1])
+
+ti.append('ssp from DFA from left hem at ind #11 of window')
+lf = leadfield.calc(p,p.data.channels, grid=array([-7.5,36.2,46.3]), centerofsphere=[3.2,-10,29.9])
+ssp = sourcespaceprojection.calc(p.data.data_block, L=lf.leadfield, qn=[1.02,-0.23,1.32])
+t.calc(ssp, frames=frames, trials=trials, srate=srate,freqrange=[20.0, 90],cycles=[7,.5],timesout=100)
+subplot(3,3,2); t.tftplot(type='itc',vmin=0,vmax=1);title(ti)
+readwrite.writedata(t, ti[-1])
+
+
+ti.append('SSF from index 16 which is the peak RMS in the avg')
+r = readwrite.readdata(rn)
+ap = r['projection']
+t.calc(ap, frames=frames, trials=trials, srate=srate,freqrange=[20.0, 90],cycles=[7,.5],timesout=100)
+subplot(3,3,3); t.tftplot(type='itc',vmin=0,vmax=1);title(ti)
+readwrite.writedata(t, ti[-1])
+
+ti.append('SSF from index 16 restricted to left hemisphere')
+chinfo = p.data.channels.chanlocs
+chinfo = r['channelinfo'].chanlocs
+chz = chinfo[1] > 0 #only left side
+a = copy(r['filter'])
+a[chz] = 0
+ap = dot(p.data.data_block, a/norm(a))
+t.calc(ap, frames=frames, trials=trials, srate=srate,freqrange=[20.0, 90],cycles=[7,.5],timesout=100)
+subplot(3,3,4); t.tftplot(type='itc',vmin=0,vmax=1);title(ti)
+readwrite.writedata(t, ti[-1])
+
+ti.append('SSF from index 11 WH projection')
+a = r['40hzavg'][11]
+ap = dot(p.data.data_block, a/norm(a))
+t.calc(ap, frames=frames, trials=trials, srate=srate,freqrange=[20.0, 90],cycles=[7,.5],timesout=100)
+subplot(3,3,5); t.tftplot(type='itc',vmin=0,vmax=1);title(ti)
+readwrite.writedata(t, ti[-1])
+
+ti.append('SSF from index 11 left hem projection')
+a[chz] = 0
+ap = dot(p.data.data_block, a/norm(a))
+t.calc(ap, frames=frames, trials=trials, srate=srate,freqrange=[20.0, 90],cycles=[7,.5],timesout=100)
+subplot(3,3,6); t.tftplot(type='itc',vmin=0,vmax=1);title(ti)
+readwrite.writedata(t, ti[-1])
+
+figure()
+for i in ti:
+    t = readwrite.readdata(i+'.pym')
+    f = nearest.nearest(t.freqs,40)
+    plot(t.timevals-300,abs(t.itcvals)[f][0])
+
+legend(ti)
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,39 @@
+// File DPS.ACF
+ 
+%Header
+ 
+WHS_STIMULUS_MASK = 0x00ff0000;
+WHS_RESPONSE_MASK = 0x000000ff;
+
+//WHS_STIMULUS_MASK = 0x0fff0000;
+//WHS_RESPONSE_MASK = 0x0000ffff;
+
+STIMULUS_DEBOUNCE = 1;
+RESPONSE_DEBOUNCE = 1;
+
+//pe1 = "X1"; //Physical event 1 assignment
+//pe2 = "X2"; //Physical event 2 assignment
+
+// Averaging Command Section
+
+%Commands
+//#s20'/1, pe1/1:(0 .. 2750) => ww = 1000, pt = 300, fs = "20";
+//#s30'/1, pe2/1:(0 .. 2750) => ww = 1000, pt = 300, fs = "20";
+//#s40'/1, pe2/1:(0 .. 2750) => ww = 1000, pt = 300, fs = "20";
+//#s50'/1, pe2/1:(0 .. 2750) => ww = 1000, pt = 300, fs = "20";
+//#s60'/1, pe2/1:(0 .. 2750) => ww = 1000, pt = 300, fs = "20";
+//#s70'/1, pe2/1:(0 .. 2750) => ww = 1000, pt = 300, fs = "20";
+
+
+s20 => ww = 1500, pt = 150, fs = "DR20";
+s30 => ww = 1500, pt = 150, fs = "DP30";
+//s20 => ww = 1500, pt = 150, fs = "DR20";
+//s30 => ww = 1500, pt = 150, fs = "DP30";
+s40 => ww = 1500, pt = 150, fs = "OR40";
+s50 => ww = 1500, pt = 150, fs = "OP50";
+s60 => ww = 1500, pt = 150, fs = "SR60";
+s70 => ww = 1500, pt = 150, fs = "SP70";
+
+
+
+//(s20 .. s70) => ww = 2000, pt = 300, fs = "allepoched";

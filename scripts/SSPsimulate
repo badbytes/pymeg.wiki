@@ -1,0 +1,53 @@
+
+fn=['/opt/msw_danc/data/spartan_data0/SIM-1132/SAD-AUDSEF/07%27%10@10:27/2/e,rfDC,bahe001-1PP,f.1hp,o,x,baha003-1RA40,f35-45bp,o']
+p = pdf.read(fn[0])
+p.data.setchannels('meg')
+p.data.getdata(0,p.data.pnts_in_file)
+
+
+xyz=[0,50,50]
+xyz=[5,55,55]
+
+from meg import leadfield,simsource,makesine
+
+qxqyqz=[-1.72,0.38,-1.97]
+lf = leadfield.calc(fn,p.data.channels,grid=array(xyz),centerofsphere=array([0,0,40]))
+s = simsource.calc(lf,array(xyz),array(qxqyqz))
+srate = 1/p.data.hdr.header_data.sample_period
+epochwidth = len(p.data.eventtime)
+si = makesine.create(epochwidth,srate,40)
+n = random.randn(679,1)
+scalefact = (n.max()-n.min())/(si.max()-si.min())
+n = (n/scalefact)/10 #scale noise to factor of 10 of signal
+si[0:246] = 0 #zero out beginning
+sn = si#+n
+sd = dot(array([s]).T,sn.T)
+#scale sd
+sd = (sd / ((sd.max()-sd.min())/(p.data.data_block.max()-p.data.data_block.min()))).T
+pdf.write(p, sd, 'Sim40hz_avg')
+
+sdma = (sd1+sd2)/2
+
+#epoch sim
+#ne= random.randn(679*100,1)
+#ne = (ne/scalefact)/10
+
+sne = reshape(tile(si,100),(679*100,1),order='F')#+ne
+sdm = dot(array([s]).T,sne.T)
+sdm = (sdm / ((sdm.max()-sdm.min())/(p.data.data_block.max()-p.data.data_block.min()))).T
+
+
+
+#fn = ['/opt/msw_danc/data/spartan_data0/SIM-1132/SAD-AUDSEF/07%27%10@10:27/2/e,rfDC,bahe001-1PP,f.1hp,o,x,bahe003-1RA40']
+
+
+
+#sdm = (sd1+sd2)/2 #avg of 2 sources
+dfa_xyz_sdm = array([0.32,5.55,5.28])*10
+dfa_qxqyqz_sdm = array([-0.83,0.25,-0.93])
+lfm = leadfield.calc(fn,p.data.channels,grid=dfa_xyz_sdm,centerofsphere=array([0,0,40]))
+sspm = sourcespaceprojection.calc(sdm, L=lfm.leadfield, qn=dfa_qxqyqz_sdm)
+
+
+
+

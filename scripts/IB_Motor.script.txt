@@ -1,0 +1,75 @@
+x = pdf.read('/home/danc/python/data/0611/IB_MOTb/04%13%11@14:55/1/c,rfDC,f.1hp,o,o,d2')
+x.data.setchannellabels(['Pinky','Index'])
+x.data.getdata(0,x.data.pnts_in_file)
+rms = sqrt(mean(x.data.data_block**2,axis=1))
+
+
+p = pdf.read( '/home/danc/python/data/0611/IB_MOTb/04%13%11@14:55/1/c,rfDC,f.1hp,o,o,d2')
+p.data.setchannels('meg')
+p.data.getdata(0,p.data.pnts_in_file)
+
+----------------FFT1---------------
+fd = []
+for i in range(0,2):#p.data.numofchannels):
+   f = fftmeg.calc(p.data.data_block[:,i],p.data.srate,epochs=100)
+   fd.append(f.pow)
+
+z = zeros((1024,248))
+for i in range(0,len(fd)):
+       z[:,i] = fd[i][:,0]
+--------------------------
+
+--------------FFT2-----------------s
+simd = p.data.data_block
+d = p
+from meg import spectral
+nfft=256*4
+pow = zeros([(nfft/2)+1, size(simd,1)])
+fftresult = (zeros([(nfft/2)+1, size(simd,1)]))
+for eachch in range(0, size(simd,1)):
+   p,f,i,r = spectral.psd(simd[:,eachch], NFFT=nfft, Fs=1/
+d.hdr.header_data.sample_period )
+   pow[:,eachch] = p
+   fftresult[:,eachch] = i
+
+from meg.nearest import nearest
+n = nearest(freq, 25.8)
+#n = nearest.nearest(freq, 24.85)
+#w = z[n][0]
+w = fftresult[n]
+
+
+s = signalspaceprojection.calc(p.data.data_block,weight=w)
+#ss = (s/(s.max()-s.min()))
+
+
+megcontour.display(fftresult[n],p.data.channels.chanlocs,subplot='on',title=str(n))
+
+f = filtfilt.calc(rms,p.data.srate,Wn=[10],order=2,band='low')
+t1 = trigger.event_detection(f, p.hdr.header_data.sample_period, 1.5, .05, .15)
+ew = t1[2] - t1[1] #width of epoch
+
+e = zeros((ew,len(t1)))
+
+
+for i in range(0,len(t1)):
+   e[:,i] = s[t1[i]:(t1[i]+ew)]
+
+ef = e.T.flatten()
+
+tf = timef.initialize()
+tf.calc(ef,frames=ew,srate=p.data.srate,trials=e.shape[1],cycles=[3,.5],freqrange=[3,50])
+
+tf.calc(ef,frames=ew,srate=p.data.srate,trials=e.shape[1])
+tf.calc(ef,frames=ew,srate=p.data.srate,trials=e.shape[1],cycles=[3,.5],freqrange=[3,50])
+
+
+###-----COV-------
+
+c = cov(p.data.data_block.T)
+eg = eig(c)
+w = eg[1][:,11]
+
+
+
+

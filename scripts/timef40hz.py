@@ -5,6 +5,7 @@ import os
 from meg import simsource,sourcespaceprojection,leadfield,timef
 from scipy.linalg import norm
 from pdf2py import readwrite, pdf
+from meg import fftmeg,nearest
 
 
 #f = open('SAD_40hz_HSCOS_20110110_contra.csv')
@@ -26,20 +27,23 @@ class sadscript():
         l = f.readlines()
         self.runscript(l,data_type,freq)
 
-    def analysis(self,dataishere, freq):#, xyz, qxqyqz, COS, freq):
+    def analysis(self,dataishere, xyz, qxqyqz, COS, freq):
 
         #methods = ['SSP','SigSpaceProjection_WH','SigSpaceProjection_Contralateral','PeakChannel']
-        methods = ['SigSpaceProjection_WH','SigSpaceProjection_Contralateral','PeakChannel']
+        methods = ['SSP','SigSpaceProjection_WH','SigSpaceProjection_Contralateral', 'SigSP_FFT']
 
 
         p = pdf.read(dataishere)
         p.data.setchannels('meg')
         p.data.getdata(0, p.data.pnts_in_file)
-        trials = p.data.numofepochs[0]
-        frames = (p.data.data_block.shape[0]/p.data.numofepochs)[0]
-        srate = (1/p.hdr.header_data.sample_period)[0]
+        print p.data.numofepochs
+        trials = p.data.numofepochs#[0]
+        #frames = (p.data.data_block.shape[0]/p.data.numofepochs)[0]
+        frames = p.data.frames
+        #srate = (1/p.hdr.header_data.sample_period)[0]
+        srate = p.data.srate
 
-        '''#SourceSpaceProjection info
+        #SourceSpaceProjection info
         if isnan(xyz).max() == False and xyz != 'None':
             lf = leadfield.calc(p, p.data.channels, xyz, centerofsphere=COS)
             ssp = sourcespaceprojection.calc(p.data.data_block, L=lf.leadfield, qn=qxqyqz)
@@ -56,12 +60,11 @@ class sadscript():
             lf = ['none']
             COS = ['none']
             qxqyqz = ['none']
-            xyz = ['none']'''
+            xyz = ['none']
 
         s = srate/freq #the number of samples to skip to align 40hz responses or 25hz
-        print 's',s
         cyclesper500ms = freq/2; print 'cyclesper500ms',cyclesper500ms
-        trig = pdf.read(dataishere)
+        '''trig = pdf.read(dataishere)
         trig.data.setchannels('trig')
         trig.data.getdata(0, trig.data.pnts_in_file)
         from meg import trigger
@@ -70,7 +73,8 @@ class sadscript():
             trig.data.data_block[:,trigind] = trig.data.data_block[:,trigind] - trig.data.data_block[:,trigind].min()
         uvals,nzind,nz=trigger.vals(trig.data.data_block[:,trigind])
         uvals = array([uvals[0]]) #4176
-        ind=trigger.ind(uvals, nzind,nz)
+        ind,null = trigger.ind(uvals, nzind,nz)
+
         if (p.data.data_block.shape[0]-ind[-1])/s < cyclesper500ms:
             ind = ind[:-1] #chop off last index
         #readwrite.writedata(ind,'ind')
@@ -94,7 +98,7 @@ class sadscript():
         #self.write_avg(p, avg) #write avg data into msi db
         ape = dot(z,a/norm(a))
         tsfwh = timef.initialize()
-        tsfwh.calc(ap, frames=frames, trials=trials, srate=srate,freqrange=[20.0, 90],cycles=[7,.5],timesout=100)
+        tsfwh.calc(ap, frames=frames, trials=trials, srate=srate,freqrange=[20.0, 90],cycles=[7,.5],timesout=100)'''
 
         #single channel tft
         '''maxchannelind = abs(a).argmax()#abs(a.max(axis=0).argmax())
@@ -103,7 +107,7 @@ class sadscript():
         tpc.calc(p.data.data_block[:,maxchannelind], frames=frames, trials=trials, srate=srate,freqrange=[20.0, 90],cycles=[7,.5],timesout=100)
         '''
 
-        ###----contralateral filter
+        '''###----contralateral filter
         chinfo = p.data.channels.chanlocs
         if p.data.filename.split('-1')[-1][0] == 'R':
             chz = chinfo[1] > 0 #left side channels only
@@ -113,23 +117,40 @@ class sadscript():
         ac[chz] = 0
         apc = dot(p.data.data_block, ac/norm(ac))
         tsfc = timef.initialize()
-        tsfc.calc(apc, frames=frames, trials=trials, srate=srate,freqrange=[20.0, 90],cycles=[7,.5],timesout=100)
+        tsfc.calc(apc, frames=frames, trials=trials, srate=srate,freqrange=[20.0, 90],cycles=[7,.5],timesout=100)'''
+
+        ###---fft power filter
+
+        xxx = fftmeg.calc(p.data.data_block[:,0], p.data.srate, p.data.numofepochs)
+        find = nearest.nearest(xxx.freq, freq)[0]
+        ffti = zeros((size(xxx),p.data.numofchannels))
+        for ch in arange(p.data.numofchannels):
+            xxx = fftmeg.calc(p.data.data_block[:,ch], p.data.srate, p.data.numofepochs)
+            ffti[:,ch] = imag(xxx.comp[find])
+        #fftr = fftmeg.calc(p.data.data_block, p.data.srate, p.data.numofepochs)
+
+        #ffti = imag(fftr.comp[find])
+        print ffti.shape, 'shape'
+        fftip = dot(p.data.data_block, ffti/norm(ffti))
+        tsffft = timef.initialize()
+        tsffft.calc(fftip, frames=frames, trials=trials, srate=srate,freqrange=[20.0, 90],cycles=[7,.5],timesout=100)
+
 
         #tsfc = [];tsfwh =[];
 
-        '''SSP_results = {'COS':COS,'qxqyqz':qxqyqz,'xyz':xyz,\
+        SSP_results = {'COS':COS,'qxqyqz':qxqyqz,'xyz':xyz,\
         'ssp_filter':sspfilter,'filepath':dataishere, \
-          'channelinfo':p.data.channels,'leadfield':lf}'''
+          'channelinfo':p.data.channels,'leadfield':lf}
         SigSF_results = {'filepath':dataishere,'ssf_contra_filter':ac,'40hzavg':avg,'ssf_WH_filter':a,\
-        'ssf_WH_projection':ap,'channelinfo':p.data.channels,'projepochs':ape, 'ssf_contra_projection':apc}
+        'ssf_WH_projection':ap,'channelinfo':p.data.channels,'projepochs':ape, 'ssf_contra_projection':apc, 'fft_imag_projection':tsffft}
 
         #SigSF_results = {'filepath':dataishere,'40hzavg':avg}
         #SSP_results = {}
         #SigSF_results = {}
 
 
-        #d = dict(SSP_results, **SigSF_results)
-        d = dict(**SigSF_results)
+        d = dict(SSP_results, **SigSF_results)
+        #d = dict(**SigSF_results)
 
         #return d, tssp, tsfwh, tsfc, tpc
         return d, tsfwh, tsfc
@@ -151,30 +172,40 @@ class sadscript():
             fpath[4] = fpath[4].replace('_contralateral_lhem','')
             fpath[4] = fpath[4].replace('_contralateral_rhem','')
             fpath[4] = fpath[4].replace(data_type,'')
+            fpath[4] = fpath[4].replace('"','')
             #fpath[4] = fpath[4].replace(',f20-30bp,o','')
             dataishere = path2data+'/'+fpath[0]+'/'+fpath[1]+'/'+fpath[2]+'/'+fpath[3]+'/'+fpath[4]
+            dataishere = dataishere.replace('"', '')
             print('COS',linelst[5])
-            COS = 1000*float32(eval(linelst[5]))
+            COS = array(eval(eval(linelst[5])))*1000
+            #COS = 1000*float32(eval(linelst[5]))
             try:
+                print('COS',linelst[5])
+                COS = 1000*float32(eval(linelst[5]))
                 xyz = 10*float32(eval(linelst[10]+','+linelst[11]+','+linelst[12]))
                 qxqyqz = float32(eval(linelst[13]+','+linelst[14]+','+linelst[15]))
-            except SyntaxError:
-                #no coodinates
+            except (ValueError,SyntaxError):
+                print 'no coodinates'
                 xyz = array([nan])
                 qxqyqz = array([nan])
             #data analysis
             if os.path.isfile(dataishere) == True: #found data
+                print 'Found target data'
                 #t,sspt = self.analysis(dataishere, xyz, qxqyqz, COS)
                 #avg,a,ap,chans,ape,t,sspt,ssp,lf,sspfilter,tc,ac = self.analysis(dataishere, xyz, qxqyqz, COS)
                 #d, tssp, tsfwh, tsfc, tpc = self.analysis(dataishere, xyz, qxqyqz, COS,freq)
-                d, tsfwh, tsfc = self.analysis(dataishere, xyz, qxqyqz, COS,freq)
+                d, tssp, tsfwh, tsfc = self.analysis(dataishere, xyz, qxqyqz, COS,freq)
+                #d, tsfwh, tsfc = self.analysis(dataishere, freq)
                 #readwrite.writedata(tpc,fpath[0]+fpath[4]+'singlechannel_tft')
-                #readwrite.writedata(tssp,fpath[0]+fpath[4]+'ssp_tft')
-                readwrite.writedata(tsfwh,fpath[0]+fpath[4]+'sfwh_tft')
-                readwrite.writedata(tsfc,fpath[0]+fpath[4]+'sfc_tft')
+                filename_prefix = fpath[0]+fpath[4]; filename_prefix = filename_prefix.replace('"','')
+                readwrite.writedata(tssp,filename_prefix+'ssp_tft')
+                readwrite.writedata(tsfwh,filename_prefix+'sfwh_tft')
+                readwrite.writedata(tsfc,filename_prefix+'sfc_tft')
                 #d = {'COS':COS,'qxqyqz':qxqyqz,'xyz':xyz,'ssfcontrafilter':ac,'sspfilter':sspfilter,'filename':fpath[0]+fpath[4],'filepath':dataishere, '40hzavg':avg, 'ssffilter':a, 'ssfprojection':ap, 'channelinfo':chans,'projepochs':ape, 'leadfield':lf}
-                d['filename'] = fpath[0]+fpath[4]
-                readwrite.writedata(d,fpath[0]+fpath[4]+'results')
+                d['filename'] = filename_prefix#fpath[0]+fpath[4]
+                readwrite.writedata(d,filename_prefix+'results')
+            else:
+                print 'missing target data', dataishere
         print 'DONE'
 
     def write_avg(self, p, avg):

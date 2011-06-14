@@ -1,4 +1,3 @@
-
 The 'pdf2py' is the directory in pymeg that has most if not all of the import modules for reading an manipulating 4D format MEG and other 4D files into python.
 First load the module.
 
@@ -8,18 +7,18 @@ Set a variable as the file you wish to read
 I now have three methods to do this.
 
 
-1. Commandline
+Commandline
 
 	fn=['/mnt/nfs/comeg8/comeg8_part2/0611/SupineSEFA/02%09%07@11:53/1/e,rfhp1.0Hz,n,x,baha0011SEF,f50lp']
 
-2. Use a wx GUI dialog
+Use a gtk GUI dialog
 
 	from gui.gtk import filechooser
 	fn = filechooser.open()
 
 attachment:fileopen.png
 
-3. Use another wx GUI dialog that allows multiple files from multiple directories to be selected.
+Use another wx GUI dialog that allows multiple files from multiple directories to be selected.
 
 	from gui import pysel
 	fn = pysel.start()

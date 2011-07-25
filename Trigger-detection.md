@@ -17,7 +17,7 @@ so the indexes to the start of all nonzero values in the trigger channels are.
 lets plot the trigger channel of this COH file. 
 
     figure();plot(d.data.data_block);show()
-
+![Triggers](http://140.226.147.13/wiki/megwiki/pymeg-triggerdet?action=AttachFile&do=get&target=trigdetpng.png)
 
 OR to use sliding window threshold detection for something like an analog channel.
 
@@ -25,6 +25,7 @@ In this example I have an external channel from an accelerometer that we used to
 
 And this is what the analog signal looks like. 
 
+![Analog](http://140.226.147.13/wiki/megwiki/pymeg-triggerdet?action=AttachFile&do=get&target=accelX1.png)
     from meg import trigger
 And using a selection window width of 1.5 seconds and a sliding widow of .05 and a threshold of .3 Volts we create trigger onsets. 
     t1 =  trigger.event_detection(p.data.data_block[:,1], p.hdr.header_data.sample_period, 1.5,.05,.5)
@@ -41,3 +42,5 @@ And lets see how close they are to the onset of each movement.
     from pylab import plot,show
     plot(d);plot(x);show()
 
+![Compare1](http://140.226.147.13/wiki/megwiki/pymeg-triggerdet?action=AttachFile&do=get&target=accelX1trig.png)
+![Compare2](http://140.226.147.13/wiki/megwiki/pymeg-triggerdet?action=AttachFile&do=get&target=accelX1zoom.png)

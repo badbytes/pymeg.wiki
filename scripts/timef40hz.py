@@ -62,7 +62,7 @@ class sadscript():
         numofepochs = p.data.numofepochs
 
 
-        def AvgData(data, filepath, srate, freq, numofchannels, result_dict):
+        def AvgData(data, filepath, srate, freq, numofchannels, frames, trials, result_dict):
             s = srate/freq #the number of samples to skip to align 40hz responses or 25hz
             cyclesper500ms = freq/2; print 'cyclesper500ms',cyclesper500ms
             trig = pdf.read(dataishere)
@@ -91,13 +91,16 @@ class sadscript():
             for j in range(0,win):
                 z[j] = data[k+j]
             avg = mean(z,axis=1)
+
             epoched_data = z
 
             avg = offset.correct(avg, start=0,end=win-1)
             a = avg[sum(abs(avg),axis=1).argmax()] #peak in response
             #b = sum(abs(avg),axis=0) #get total power across win
-            result_dict['AVG'] = a
+            result_dict['avg_mod'] = avg
+            result_dict['weight'] = a
             result_dict['epoched_data'] = epoched_data
+            result_dict['avg_trials'] = mean(data.reshape((frames, trials, numofchannels),order='F'), axis=1)
 
             return result_dict
 
@@ -121,6 +124,7 @@ class sadscript():
                 COS = ['none']
                 qxqyqz = ['none']
                 xyz = ['none']
+                ssp = ['none']
 
             result_dict['SSP'] = ssp
             result_dict['SSP_TFT'] = tssp
@@ -177,7 +181,7 @@ class sadscript():
 
         def SigSF_FFT_TFT(data, weights, result_dict, frames, trials, srate, numofepochs, freqrange=[20.0, 90],cycles=[7,.5],timesout=100, eventtime=None):
             ###---fft power filter
-            fftr = fftmeg.calc(data, srate, numofepochs)
+            fftr = fftmeg.calc(result_dict['avg_trials'], srate, numofepochs)
             freqind = nearest.nearest(fftr.freq, freq)[0]
             ffti = imag(fftr.comp[freqind])
             print ffti.shape, 'shape'
@@ -191,8 +195,14 @@ class sadscript():
             return result_dict
 
 
-        result_dict = AvgData(data, filepath, srate, freq, numofchannels, result_dict)
-        weights = result_dict['AVG']
+        result_dict = AvgData(data, filepath, srate, freq, numofchannels, frames, trials, result_dict)
+        weights = result_dict['weight']
+        try:
+            methods.index('SSP_TFT')
+            print 'DEBUG', COS, COS[0], COS[1]
+            result_dict = SSP_TFT(data, xyz, qxqyqz, COS, channels, result_dict, frames, trials, srate,timesout=100,eventtime=eventtime)
+        except ValueError:
+            print 'skipping SSP_TFT'
         try:
             methods.index('SigSpaceProjection_WH_TFT')
             epoched_data = result_dict['epoched_data']
@@ -205,14 +215,8 @@ class sadscript():
         except ValueError:
             print 'skipping SigSpaceProjection_Contralateral_TFT'
         try:
-            methods.index('SSP_TFT')
-            print 'DEBUG', COS, COS[0], COS[1]
-            result_dict = SSP_TFT(data, xyz, qxqyqz, COS, channels, result_dict, frames, trials, srate,timesout=100,eventtime=eventtime)
-        except ValueError:
-            print 'skipping SSP_TFT'
-        try:
             methods.index('SigSF_FFT_TFT')
-            result_dict = SigSF_FFT_TFT(data, weights, result_dict, frames, trials, srate, numofepochs, timesout=100,eventtime=eventtime)
+            result_dict = SigSF_FFT_TFT(data, weights, result_dict, frames, trials, srate, numofepochs=1, timesout=100,eventtime=eventtime)
         except ValueError:
             print 'skipping SigSF_FFT_TFT'
 
@@ -274,7 +278,7 @@ class sadscript():
                 xyz = 10*array(eval(linelst[10]+','+linelst[11]+','+linelst[12])); print 'xyz',xyz
                 #qxqyqz = float32(eval(linelst[13]+','+linelst[14]+','+linelst[15]))
                 qxqyqz = array(eval(linelst[13]+','+linelst[14]+','+linelst[15]))
-            except (ValueError,SyntaxError):
+            except (ValueError,SyntaxError,TypeError):
                 print 'no coodinates'
                 xyz = array([nan])
                 qxqyqz = array([nan])

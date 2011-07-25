@@ -10,7 +10,11 @@ for i in range(0,len(data_dict['filenames'])):
     ids.append(data_dict['filenames'][i].split('40')[0])
 
 search4 = 'ssp_tft'
-lst = ITCstatscript.get_lst(search4);diag = ITCstatscript.get_diag('SAD_diag.txt');d = ITCstatscript.read_data(lst, diag, 'itcvals');data_dict = ITCstatscript.build_dict(d)
+datatype = 'itcvals' #'P'
+lst = ITCstatscript.get_lst(search4);
+diag = ITCstatscript.get_diag('SAD_diag.txt');
+d = ITCstatscript.read_data(lst, diag, 'itcvals');
+data_dict = ITCstatscript.build_dict(d)
 
 datatype = 'itcvals' #'P'
 methtype = 'ssp_tft'
@@ -40,12 +44,21 @@ ITCstatscript.plot_data(data_dict)
 
 
 
+-------------------
+from scripts import ITCstatscript
+search4 = '0SigSF_FFT_TFT'
+datatype = 'itcvals' #'P'
+diag = 'SAD_diag.txt'
+dd = ITCstatscript.script_all('0SigSF_FFT_TFT', 'itcvals', 'SAD_diag.txt')
+
+
+
 '''
-def script_all(search4):
-    lst = ITCstatscript.get_lst(search4);
-    diag = ITCstatscript.get_diag('SAD_diag.txt');
-    d = ITCstatscript.read_data(lst, diag, 'itcvals');
-    data_dict = ITCstatscript.build_dict(d)
+def script_all(search4, datatype, diag_txt):
+    lst = get_lst(search4);
+    diag = get_diag(diag_txt);
+    d = read_data(lst, diag, datatype);
+    data_dict = build_dict(d)
     return data_dict
 
 
@@ -223,6 +236,34 @@ for k in diagkey:
     results[k] = ss
 
 #STATS
+
+#looping
+lst = [sspitc,ssfwhitc,ssfcontitc,ssffftitc]
+titles = ['sspitc','ssfwhitc','ssfcontitc','ssffftitc']
+
+diag_compared = ['C','S']
+diag_compared = ['C','A']
+
+sides = ['L','R']
+
+x = readwrite.readdata('SADpi-1113e,rfDC,bahe001-1PP,x,f.1hp,o,x,bahe003-1RA40SigSF_FFT_TFT.pym')
+extent=int(x.timevals[0]), int(x.timevals[-1]),int(x.freqrange[1]),int(x.freqrange[0])
+
+cnt = 0
+fnum = 0
+for i in lst:
+    fnum = fnum + 1
+    for j in sides:
+        cnt = cnt + 1
+        x,y = i['data'][(i['diagnosis']==diag_compared[0])*(i['sideofstim']==j)],i['data'][(i['diagnosis']==diag_compared[1])*(i['sideofstim']==j)]
+        sts = stats.ttest_ind(x,y, axis=0)
+        subplot(len(lst),2,cnt)
+        imshow(sts[1],extent=extent,aspect='auto',vmax=.05)
+        title(titles[fnum-1]+j)
+
+
+
+
 from scipy import stats
 a = ITCstatscript.build_avg(t).squeeze()
 t = readwrite.readdata('sfwh_tft_data_dict.pym')
@@ -351,6 +392,7 @@ for i in ti:
 legend(ti)
 
 '''
+
 
 
 

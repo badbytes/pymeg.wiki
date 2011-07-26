@@ -115,7 +115,7 @@ And to visualize the correlation distribution…
         viewmri.display(ssdec)
         
 
-to display the decimated result. attachment:simcorrimage.png
+to display the decimated result. ![ssdec](http://140.226.147.13/wiki/megwiki/pymeg-weightfit?action=AttachFile&do=get&target=simcorrimage.png)
 
 Or to display as 3D image overlayed on anatomy… [:pymeg-vtkview]
         

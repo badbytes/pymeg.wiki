@@ -13,8 +13,8 @@ Using the imported data (pymeg-data-import), leadfield for a spatial point (pyme
     ssp=sourcespaceprojection.calc(d.data_block, lf.leadfield, qn)
 
 original data
-attachment:pymegplotdata.png
+![butterfly](http://140.226.147.13/wiki/megwiki/pymeg-sourcespace-projection?action=AttachFile&do=get&target=pymegplotdata.png)
 
 source space projected data
-attachment:sspSEF.png
+![ssp](http://140.226.147.13/wiki/megwiki/pymeg-sourcespace-projection?action=AttachFile&do=get&target=sspSEF.png)
 

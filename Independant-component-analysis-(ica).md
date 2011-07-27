@@ -1,20 +1,31 @@
+Installing MDP
+    http://mdp-toolkit.sourceforge.net/install.html
+
 Load some data
 
-from numpy import *
-from gui import file
-from pdf2py import pdf
-fn = file.open()
+    from numpy import *
+    from gui.gtk import filechooser
+    from pdf2py import pdf
+    fn = filechooser.open()
 
-p = pdf.read(fn[0])
-p.data.setchannels('meg')
-p.data.getdata(0, p.data.pnts_in_file)
+    p = pdf.read(fn[0])
+    p.data.setchannels('meg')
+    p.data.getdata(0, p.data.pnts_in_file)
 
 Train and execute MDP ica node
 
     import mdp
-    ica = mdp.nodes.FastICANode(white_comp=30)
-    ica.train(p.data.data_block)
-    comp = ica.execute(p.data.data_block)
+    #ica = mdp.nodes.FastICANode(white_comp=30)
+    #ica.train(p.data.data_block)
+    #comp = ica.execute(p.data.data_block)
+    pca = mdp.nodes.PCANode(output_dim=30)
+    pca.train(p.data.data_block)
+    out1 = pca(p.data.data_block)
+    ica = mdp.nodes.FastICANode()
+    ica.train(out1)
+    icaout = ica(out1)
+    comp = ica.execute()
+
 
 Maybe remove some components
 

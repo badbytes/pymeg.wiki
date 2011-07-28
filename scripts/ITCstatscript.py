@@ -54,10 +54,17 @@ dd = ITCstatscript.script_all('0SigSF_FFT_TFT', 'itcvals', 'SAD_diag.txt')
 
 
 '''
+<<<<<<< Updated upstream
 def script_all(search4, datatype, diag_txt):
     lst = get_lst(search4);
     diag = get_diag(diag_txt);
     d = read_data(lst, diag, datatype);
+=======
+def script_all(search4):
+    lst = get_lst(search4);
+    diag = get_diag('SAD_diag.txt');
+    d = read_data(lst, diag, 'itcvals');
+>>>>>>> Stashed changes
     data_dict = build_dict(d)
     return data_dict
 
@@ -270,6 +277,7 @@ t = readwrite.readdata('sfwh_tft_data_dict.pym')
 
 dc = ['C','S']
 side = 'L'
+x,y = t['data'][(t['diagnosis']==dc[0])*(t['sideofstim']==side)],t['data'][(t['diagnosis']==dc[1])*(t['sideofstim']==side)]
 
 x = a[(t['diagnosis']==dc[0])*(t['sideofstim']==side)]
 
@@ -279,6 +287,8 @@ x,y = a[t['diagnosis']==dc[0]],a[t['diagnosis']==dc[1]]; #40hz ITC
 x,y = t['data'][t['diagnosis']==dc[0]],t['data'][t['diagnosis']==dc[1]]; #all freqs
 sts = stats.ttest_ind(x,y, axis=0)
 extent=int(t.timevals[0]), int(t.timevals[-1]),int(t.freqrange[1]),int(t.freqrange[0])
+extent=int(k.timevals[0]), int(k.timevals[-1]),int(k.freqrange[1]),int(k.freqrange[0])
+
 imshow(sts[1],extent=extent,aspect='auto')
 (t['diagnosis']==dc[0])*(t['sideofstim']==side)
 plot(times,sts[1]);

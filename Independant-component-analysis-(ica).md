@@ -23,7 +23,7 @@ S = np.c_[s1,s2].T
 S += 0.2*np.random.normal(size=S.shape) # Add noise
 
 S /= S.std(axis=1)[:,np.newaxis] # Standardize data
-# Mix data
+#Mix data
 A = [[1, 1], [0.5, 2]] # Mixing matrix
 X = np.dot(A, S) # Generate observations
 

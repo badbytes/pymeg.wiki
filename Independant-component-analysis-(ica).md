@@ -9,6 +9,33 @@ Load some data
     p.data.setchannels('meg')
     p.data.getdata(0, p.data.pnts_in_file)
 
+Simulate Data
+
+import numpy as np
+import pylab as pl
+
+np.random.seed(0)
+n_samples = 2000
+time = np.linspace(0, 10, n_samples)
+s1 = np.sin(2*time) # Signal 1 : sinusoidal signal
+s2 = np.sign(np.sin(3*time)) # Signal 2 : square signal
+S = np.c_[s1,s2].T
+S += 0.2*np.random.normal(size=S.shape) # Add noise
+
+S /= S.std(axis=1)[:,np.newaxis] # Standardize data
+# Mix data
+A = [[1, 1], [0.5, 2]] # Mixing matrix
+X = np.dot(A, S) # Generate observations
+
+
+from numpy import *
+a=random.randn(1000);b=random.randn(1000);c=vstack((a,b))
+InfoMax ICA Method. http://www.procoders.net
+import py_ica
+act,weights=py_ica.run_ica(c.T,nfac=2)
+P = dot(act,p.data.data_block)
+W = dot(p.data.data_block,weights)
+
 Scikits Method
 
 http://scikit-learn.sourceforge.net

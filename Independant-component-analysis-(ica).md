@@ -11,64 +11,63 @@ Load some data
 
 Simulate Data
 
-import numpy as np
-import pylab as pl
+simulate 3 sources (2 sine waves and 1 noise source) and mix them.
 
-np.random.seed(0)
-n_samples = 2000
-time = np.linspace(0, 10, n_samples)
-s1 = np.sin(2*time) # Signal 1 : sinusoidal signal
-s2 = np.sign(np.sin(3*time)) # Signal 2 : square signal
-S = np.c_[s1,s2].T
-S += 0.2*np.random.normal(size=S.shape) # Add noise
+	from numpy import *
 
-S /= S.std(axis=1)[:,np.newaxis] # Standardize data
-#Mix data
-A = [[1, 1], [0.5, 2]] # Mixing matrix
-X = np.dot(A, S) # Generate observations
+	n = array([random.randn(1000)]).T
+	from meg import makesine
+	s1 = makesine.create(1000.0, 1000.0, 10) #1000 pts at srate 1000hz and signal at 10hz
+	s2 = makesine.create(1000.0, 1000.0, 13) #1000 pts at srate 1000hz and signal at 13hz
+	n = n*(s1.max()/n.max()) #scale noise
+	#mix the signals
+	m1 = s1 + (s2/2) + (n/2)
+	m2 = (s1/2) + s2 + (n/2)
+	m3 = (s1/2) + (s2/2) + n
+	mixedsig = squeeze(array([m1,m2,m3]).transpose())
+	X = mixedsig
 
 
-from numpy import *
-a=random.randn(1000);b=random.randn(1000);c=vstack((a,b))
 InfoMax ICA Method. http://www.procoders.net
-import py_ica
-act,weights=py_ica.run_ica(c.T,nfac=2)
-P = dot(act,p.data.data_block)
-W = dot(p.data.data_block,weights)
+	import py_ica
+	act,weights=py_ica.run_ica(mixedsig.T,nfac=2)
+	P = dot(act,mixedsig)
+	W = dot(mixedsig,weights)
 
 Scikits Method
 
 http://scikit-learn.sourceforge.net
 
-from scikits.learn import decomposition
-ica = decomposition.FastICA(n_components=5)
-X = p.data.data_block
-S = ica.fit(X).transform(X) # Get the estimated sources
-M = ica.get_mixing_matrix() # Get estimated mixing matrix
-r = dot(M,S) #reconstructed data
+	from scikits.learn import decomposition
+	ica = decomposition.FastICA(n_components=15)
+	#X = p.data.data_block
+	S = ica.fit(X).transform(X) # Get the estimated sources
+	M = ica.get_mixing_matrix() # Get estimated mixing matrix
+	r = dot(M,S) #reconstructed data
+
+	act = dot(S,X.T)
 
 Modular Data Processing Toolkit
 
 Installing MDP
     http://mdp-toolkit.sourceforge.net/install.html
 
-
 Train and execute MDP ica node
 
     import mdp
     pca = mdp.nodes.PCANode(output_dim=30)
-    pca.train(p.data.data_block)
-    out1 = pca(p.data.data_block)
+    pca.train(X)
+    out1 = pca(X)
     ica = mdp.nodes.FastICANode()
     ica.train(out1)
     icaout = ica(out1)
-    comp = ica.execute()
+    #comp = ica.execute()
 
 OR
 
     ica = mdp.nodes.FastICANode(white_comp=30)
-    ica.train(p.data.data_block)
-    comp = ica.execute(p.data.data_block)
+    ica.train(X)
+    comp = ica.execute(X)
 
 
 Maybe remove some components

@@ -28,15 +28,14 @@ simulate 3 sources (2 sine waves and 1 noise source) and mix them.
 	X = mixedsig
 
 
-InfoMax ICA Method. http://www.procoders.net
+### InfoMax ICA Method. http://www.procoders.net
+
 	import py_ica
 	act,weights=py_ica.run_ica(mixedsig.T,nfac=2)
 	P = dot(act,mixedsig)
 	W = dot(mixedsig,weights)
 
-Scikits Method
-
-http://scikit-learn.sourceforge.net
+### Scikits Method http://scikit-learn.sourceforge.net
 
 	from scikits.learn import decomposition
 	ica = decomposition.FastICA(n_components=15)
@@ -47,7 +46,7 @@ http://scikit-learn.sourceforge.net
 
 	act = dot(S,X.T)
 
-Modular Data Processing Toolkit
+### Modular Data Processing Toolkit http://mdp-toolkit.sourceforge.net
 
 Installing MDP
     http://mdp-toolkit.sourceforge.net/install.html

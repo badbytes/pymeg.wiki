@@ -57,7 +57,9 @@ Train and execute MDP ica node
     ica = mdp.nodes.FastICANode(white_comp=30)
     ica.train(p.data.data_block)
     comp = ica.execute(p.data.data_block)
+
 OR
+
     import mdp
     pca = mdp.nodes.PCANode(output_dim=30)
     pca.train(X)

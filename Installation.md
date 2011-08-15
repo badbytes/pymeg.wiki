@@ -1,3 +1,5 @@
+## Linux
+
 Installation of pymeg on linux. First download and install the latest build.
 git clone git://github.com/badbytes/pymeg.git
 

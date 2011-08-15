@@ -49,3 +49,20 @@ ndimage is needed for some image filtering.
 	sudo python setup.py install
 
 For more documentation on usage of tools, see http://wiki.neuromeg.org/PyMEG
+
+
+
+MAC OS X (snow leopard)
+
+install git
+http://code.google.com/p/git-osx-installer/
+
+numpy,scipy,matplotlib,
+download superpack
+http://stronginference.com/scipy-superpack/
+ex. wget http://idisk.mac.com/fonnesbeck-Public/superpack_10.6_2011.07.10.sh
+sh superpack_10.6_2011.07.10.sh
+
+git clone git://github.com/nipy/nibabel.git
+cd nibabel
+sudo python setup.py install

@@ -13,27 +13,31 @@ So to get started we need to load the module and 3 arguments, a datafile, leadfi
         
 Now we just need some matrix. You could use an ICA component, or some power distribution, or for this demo, we will just use one time sample from the data file we selected.
         
-        from pdf2py import data, channel
+        from pdf2py import pdf 
         from meg import offset
-        d = data.read(datapdf)
-        ch = channel.index(datapdf, 'meg')
-        d.getdata(0, d.pnts_in_file, chindex=ch.channelindexhdr)
-        d.data_block = offset.correct(d.data_block)
+        p = pdf.read('/path2datafile')
+        p.data.setchannels('meg')
+        p.data.getdata(2500,2550)
+        p.data.data_block = offset.correct(p.data.data_block)
         
 And finally we need the weight matrix. Any signal topography matrix will do. Here we use a timeslice from an arbitrary point in the data (timeslice number index 100).
 ![butterfly](http://140.226.147.13/wiki/megwiki/pymeg-weightfit?action=AttachFile&do=get&target=averagebutterfly.png)
         
-        wmat=d.data_block[100,:]
+        wmat=p.data.data_block[100,:]
         
 what is the topography of this timeslice?
         
         from meg import megcontour
-        megcontour.display(wmat, ch.chanlocs)
+        megcontour.display(wmat, p.data.channels.chanlocs)
         
 ![contour](http://140.226.147.13/wiki/megwiki/pymeg-weightfit?action=AttachFile&do=get&target=contourslice.png)
 
 compute the leadfields following this documentation.
         [:pymeg-leadfield-computation]
+for arrays of grids less than greater than 50 points, it quicker to use leadfield_parrallel (assuming your not a cheap bastard and have more than one core)        
+        from meg import leadfield
+        lf = leadfield.calc(p.data.channels,grid=array([0,0,100]))
+
 for a sourcespace constrained leadfield calculation based on a stripped mri go here. mri-tools
 Run the class 'calc' supplying these three things and thats it.
         

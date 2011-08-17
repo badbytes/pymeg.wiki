@@ -17,7 +17,7 @@ Now we just need some matrix. You could use an ICA component, or some power dist
         from meg import offset
         p = pdf.read('/path2datafile')
         p.data.setchannels('meg')
-        p.data.getdata(2500,2550)
+        p.data.getdata(0, p.data.pnts_in_file)
         p.data.data_block = offset.correct(p.data.data_block)
         
 And finally we need the weight matrix. Any signal topography matrix will do. Here we use a timeslice from an arbitrary point in the data (timeslice number index 100).

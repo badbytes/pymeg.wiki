@@ -1,0 +1,27 @@
+subplot(3,1,1)
+imshow(mc,extent=[times[0],times[-1],freqs[-1],freqs[0]],aspect='auto',vmax=.7)
+colorbar();
+title('ITC Controls')
+subplot(3,1,2)
+imshow(ms,extent=[times[0],times[-1],freqs[-1],freqs[0]],aspect='auto',vmax=.7)
+title('ITC Schiz')
+colorbar()
+subplot(3,1,3)
+imshow(ma,extent=[times[0],times[-1],freqs[-1],freqs[0]],aspect='auto',vmax=.7)
+title('ITC Affective')
+colorbar()
+show()
+
+
+d = readwrite.readdata('SigSpaceProjection_WH_TFT_data_dict.pym')
+
+ws1=times > 50
+we1=times < 75
+ws2=times > 200
+we2=times < 450
+
+ca1 = mean(d['data'][0,15,ws1*we1]);ca2 = mean(d['data'][0,15,ws2*we2])
+
+ad = {}
+for i in d['data']:
+	ad['win1'] = append(ad['wind1'],mean(d['data'][0,15,ws1*we1])

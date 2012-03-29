@@ -1,12 +1,13 @@
 from meg import euclid
 from matplotlib.mlab import griddata
-from numpy import mgrid, ones, argwhere, arange, array, argsort,ma,isnan
 from pdf2py import pdf
 from scipy.ndimage.filters import maximum_filter, minimum_filter
 import sys
 #from meg import filtfilt
-from meg import fftmeg
+from meg import fftmeg,nearest,megcontour
 from pylab import *
+from numpy import mgrid, ones, argwhere, arange, array, argsort,ma,isnan,random
+
 
 
 def main():
@@ -17,13 +18,19 @@ def main():
     srate = p.data.srate
     epochs = p.data.numofepochs
     f = fftmeg.calc(data,srate,epochs)
+    labels = p.data.channels.labellist
     chanpos = p.data.channels.chlpos
     chanlocs = p.data.channels.chanlocs
     intx,inty,z,xi,yi = grid_channels(chanpos,chanlocs)
 
     #for i in iterate over 2d data:
-    neighborsize = 15
-    local_min,local_max,d = min_max(f.ipow[2],intx,inty,z,xi,yi,neighborsize) #or i
+    neighborsize = 20
+    #f.ipow[3][:] = random.randn(1)
+    f.ipow[3] = random.randn(244)
+    f.ipow[3][1] = 10
+    f.ipow[3][100] = 10
+    local_min,local_max,d = min_max(f.ipow[3],intx,inty,z,xi,yi,neighborsize,chanlocs,labels) #or i
+    #megcontour.display(f.ipow[nearest.nearest(f.freq,164.5)[0]],chanlocs);scatter(intx,inty);show()
 
 
     #draw line between 2 points.
@@ -45,19 +52,47 @@ def grid_channels(chanpos,chanlocs):
     inty=chanlocs[0,:]
     return intx,inty,z,xi,yi
 
-def min_max(datavector,intx,inty,z,xi,yi,neighborsize):
+def min_max(datavector,intx,inty,z,xi,yi,neighborsize,chanlocs,labels):
     zi = griddata(intx,inty,datavector,xi,yi)
     zim = ma.masked_where(isnan(zi),zi)
     d = zim.data
-    contourf(xi,yi,d);scatter(intx,inty);show()
+
     neighborhood = ones((neighborsize,neighborsize)) == 1
     local_max = maximum_filter(d, footprint=neighborhood)==d
     local_min = minimum_filter(d, footprint=neighborhood)==d
-    #subplot(2,2,1);imshow(d);subplot(2,2,2);imshow(local_max);show()
+
     #imshow(local_max+local_min+d*10e+12,interpolation='none');show()
     indmax = argwhere(local_max == True)
     indmin = argwhere(local_min == True)
     print(indmax,indmin)
+    print(xi[indmax[:,0],indmax[:,1]],yi[indmax[:,0],indmax[:,1]])
+    xv = xi[indmax[:,0],indmax[:,1]]
+    yv = yi[indmax[:,0],indmax[:,1]]
+    print('V:',xv,yv)
+    for i,j in zip(xv,yv):
+        print('T:',i,j)
+        x=(euclid.dist(array([yv[0],xv[0]]),chanlocs.T))
+        print('min',argmin(x))
+    #count = 0
+    #di = {}
+    #for l in labels:
+        #di[l] = chanlocs[1,count]-yv[0], chanlocs[0,count]-xv[0]
+        #count = count + 1
+    #c = []
+    #for i in di.keys():
+        #c.append(di[i][0]+di[i][1])
+    #c = array(c)
+    #print(nearest.nearest(c,0))
+
+    subplot(2,2,1);imshow(d);subplot(2,2,2);imshow(local_max);
+    subplot(2,2,3);contourf(xi,yi,local_max+d*10e13);
+    scatter(intx,inty)
+    subplot(2,2,4);plot(x.T);show()
+    #scatter(indmax[:,0],indmax[:,1]);
+    show()
+    #show()
+
+    #print(nearest.nearest())
     return local_min,local_max,d
 
 def get_slope(points):

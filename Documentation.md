@@ -9,13 +9,8 @@
 * [[Time Frequency Transform]]: Calculate power spectrum and phase locking using morlet wavelets.
 * [[Tap the incomming data from the MAS]] : Read the incoming data from the MAS.
 * [[Localize MEG data using a channel weight matrix]] : Weight matrix projection to source spaces.
-* [[Source Simulation]]: create a simulated source
 * [[Independant Component Analysis (ICA)]]: Using R FastICA toolkit OR MDP
-* [[Fast Fourier transform of MEG]]: fft of data
 * [[Trigger detection]]: detection of triggers in MEG data
-* [[Epoching of Data]]: Use of trigger or epoch to trim and epoch data
-* [[Highpass, lowpass or notch data]]: Filtering
-* [[Bad channel detection and removal]]: Detect bad channels in the freq domain
 
 MRI
     [[MR processing]]: Misc MRI processing

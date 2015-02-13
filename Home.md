@@ -6,7 +6,6 @@ Just to reiterate, pymeg is in its current stage, not ready to be used for most 
 The pymeg software is released as open source under the GNU general public license.
 ***
 * [[Documentation]]
-* [Videos](http://140.226.147.13/drupal/?q=node/30)
-* [ScreenShots](http://140.226.147.13/drupal/?q=node/32)
-
-![ScreenShot](http://140.226.147.13/wiki/megwiki/PyMEG?action=AttachFile&do=get&target=image.png)
+![](http://54.68.37.28/wp-content/uploads/2012/11/lfcontour.png)
+![](http://54.68.37.28/wp-content/uploads/2012/11/pymegplotdata-300x225.png)
+[Video](https://www.youtube.com/watch?v=C4nr1R19ZcI)

@@ -5,7 +5,6 @@ PyMEG is a project written in python to do various neuroimaging processing with 
 Just to reiterate, pymeg is in its current stage, not ready to be used for most humans. I share what I have done so far in hopes of encouraging others to participate and make something more useful.
 The pymeg software is released as open source under the GNU general public license.
 ***
-* [[Documentation]]
 ![](http://54.68.37.28/wp-content/uploads/2012/11/lfcontour.png)
 ![](http://54.68.37.28/wp-content/uploads/2012/11/pymegplotdata-300x225.png)
 [Video](https://www.youtube.com/watch?v=C4nr1R19ZcI)
